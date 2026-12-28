@@ -25,7 +25,7 @@
 
 Aurora Bank là ngân hàng bán lẻ tại **Mỹ**, phục vụ hơn **2.000 khách hàng cá nhân**. Ngân hàng phát hành thẻ tín dụng (Credit), thẻ ghi nợ (Debit) và thẻ trả trước (Prepaid) thuộc bốn thương hiệu Visa, Mastercard, American Express và Discover.
 
-Theo mô tả dự án, kho dữ liệu của ngân hàng lưu trữ khoảng **1,3 triệu giao dịch thẻ** cùng thông tin về đơn vị chấp nhận thẻ và đặc điểm nhân khẩu học của khách hàng. Báo cáo sử dụng phần dữ liệu được cung cấp trong [bốn tệp nguồn](#du-lieu).
+Kho dữ liệu của ngân hàng lưu trữ khoảng **1,3 triệu giao dịch thẻ** cùng thông tin về đơn vị chấp nhận thẻ và đặc điểm nhân khẩu học của khách hàng. Báo cáo sử dụng phần dữ liệu được cung cấp trong [bốn tệp nguồn](#du-lieu).
 
 Chi tiêu qua thẻ gần như đi ngang so với cùng kỳ, nhưng mức giảm rõ hơn khi tách riêng chuyển tiền. Báo cáo cũng xác định nhóm khách hàng có thu nhập cao và chi tiêu đều, nhóm thẻ cần ưu tiên hỗ trợ khi nhập sai PIN và các hồ sơ cần rà soát trước khi xét tăng hạn mức.
 
