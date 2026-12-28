@@ -1,0 +1,18 @@
+// Run after saving all 106 measures. No temporary definitions.
+EVALUATE
+
+VAR Checks = UNION (
+    ROW ( "Metric", "Insufficient Balance", "Expected", 1773, "Actual", [Code Insufficient Balance] ),
+    ROW ( "Metric", "Bad PIN", "Expected", 395, "Actual", [Code Bad PIN] ),
+    ROW ( "Metric", "Technical Glitch", "Expected", 329, "Actual", [Code Technical Glitch] ),
+    ROW ( "Metric", "Bad Card Number", "Expected", 97, "Actual", [Code Bad Card Number] ),
+    ROW ( "Metric", "Bad Expiration", "Expected", 74, "Actual", [Code Bad Expiration] ),
+    ROW ( "Metric", "Bad CVV", "Expected", 71, "Actual", [Code Bad CVV] ),
+    ROW ( "Metric", "Bad Zipcode", "Expected", 17, "Actual", [Code Bad Zipcode] ),
+    ROW ( "Metric", "Credit Observed 12M", "Expected", 156, "Actual", [Credit Observed 12M] ),
+    ROW ( "Metric", "Credit Frequency P25", "Expected", 4.395833333333, "Actual", [Credit Frequency P25] ),
+    ROW ( "Metric", "High Score Low Use", "Expected", 15, "Actual", [High Score Low Use] )
+)
+RETURN ADDCOLUMNS ( Checks, "Status", IF ( ABS ( [Expected] - [Actual] ) < 0.000001, "PASS", "CHECK" ) )
+
+

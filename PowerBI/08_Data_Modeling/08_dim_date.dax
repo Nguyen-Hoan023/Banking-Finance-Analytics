@@ -1,0 +1,14 @@
+// Phương án DAX cũ để tham khảo. Bỏ qua khi đã Import public.dim_date từ PostgreSQL.
+// Modeling > New table. Dán toàn bộ công thức DimDate vào thanh công thức.
+DimDate =
+VAR FirstYear = YEAR ( MIN ( FactTransaction[transaction_date] ) )
+VAR LastYear = YEAR ( MAX ( FactTransaction[transaction_date] ) )
+RETURN
+    ADDCOLUMNS (
+        CALENDAR ( DATE ( FirstYear, 1, 1 ), DATE ( LastYear, 12, 31 ) ),
+        "year", YEAR ( [Date] ),
+        "quarter", "Q" & QUARTER ( [Date] ),
+        "month_number", MONTH ( [Date] ),
+        "month_name", FORMAT ( [Date], "MMMM", "vi-VN" ),
+        "year_month", FORMAT ( [Date], "yyyy-MM" )
+    )

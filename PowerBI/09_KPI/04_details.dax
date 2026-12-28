@@ -1,0 +1,93 @@
+// Sau khi bộ 01 đã lưu và 02 PASS. Chạy thử riêng, chưa cập nhật model.
+// Các mã tính theo lượt, không cộng làm tổng lỗi. Credit Frequency 12M chỉ dùng tại cấp khách trong phép lặp.
+DEFINE
+MEASURE 'FactTransaction'[Code Insufficient Balance] =
+CALCULATE ( [Attempts],
+    KEEPFILTERS ( FILTER ( VALUES ( FactTransaction[errors] ),
+        CONTAINSSTRING ( "," & SUBSTITUTE ( FactTransaction[errors], ", ", "," ) & ",", ",Insufficient Balance," )
+    ) )
+)
+
+MEASURE 'FactTransaction'[Code Bad PIN] =
+CALCULATE ( [Attempts],
+    KEEPFILTERS ( FILTER ( VALUES ( FactTransaction[errors] ),
+        CONTAINSSTRING ( "," & SUBSTITUTE ( FactTransaction[errors], ", ", "," ) & ",", ",Bad PIN," )
+    ) )
+)
+
+MEASURE 'FactTransaction'[Code Technical Glitch] =
+CALCULATE ( [Attempts],
+    KEEPFILTERS ( FILTER ( VALUES ( FactTransaction[errors] ),
+        CONTAINSSTRING ( "," & SUBSTITUTE ( FactTransaction[errors], ", ", "," ) & ",", ",Technical Glitch," )
+    ) )
+)
+
+MEASURE 'FactTransaction'[Code Bad Card Number] =
+CALCULATE ( [Attempts],
+    KEEPFILTERS ( FILTER ( VALUES ( FactTransaction[errors] ),
+        CONTAINSSTRING ( "," & SUBSTITUTE ( FactTransaction[errors], ", ", "," ) & ",", ",Bad Card Number," )
+    ) )
+)
+
+MEASURE 'FactTransaction'[Code Bad Expiration] =
+CALCULATE ( [Attempts],
+    KEEPFILTERS ( FILTER ( VALUES ( FactTransaction[errors] ),
+        CONTAINSSTRING ( "," & SUBSTITUTE ( FactTransaction[errors], ", ", "," ) & ",", ",Bad Expiration," )
+    ) )
+)
+
+MEASURE 'FactTransaction'[Code Bad CVV] =
+CALCULATE ( [Attempts],
+    KEEPFILTERS ( FILTER ( VALUES ( FactTransaction[errors] ),
+        CONTAINSSTRING ( "," & SUBSTITUTE ( FactTransaction[errors], ", ", "," ) & ",", ",Bad CVV," )
+    ) )
+)
+
+MEASURE 'FactTransaction'[Code Bad Zipcode] =
+CALCULATE ( [Attempts],
+    KEEPFILTERS ( FILTER ( VALUES ( FactTransaction[errors] ),
+        CONTAINSSTRING ( "," & SUBSTITUTE ( FactTransaction[errors], ", ", "," ) & ",", ",Bad Zipcode," )
+    ) )
+)
+
+MEASURE 'FactTransaction'[Credit Frequency 12M] =
+VAR D = [VIP Window End]
+VAR WindowDates = FILTER ( ALL ( DimDate ), DimDate[date] > EOMONTH ( D, -12 ) && DimDate[date] <= D )
+VAR Observed = CALCULATE (
+    COUNTROWS ( FILTER ( VALUES ( DimDate[year_month] ), [Attempts] > 0 ) ),
+    WindowDates, DimCard[card_type] = "Credit", REMOVEFILTERS ( DimMCC )
+)
+VAR Purchases = CALCULATE ( [Purchase Transactions], WindowDates,
+    DimCard[card_type] = "Credit", REMOVEFILTERS ( DimMCC ) )
+RETURN IF ( NOT ISBLANK ( D ) && Observed = 12, DIVIDE ( COALESCE ( Purchases, 0 ), 12 ) )
+
+MEASURE 'FactTransaction'[Credit Observed 12M] =
+COUNTROWS ( FILTER ( VALUES ( DimCustomer[client_id] ), NOT ISBLANK ( [Credit Frequency 12M] ) ) )
+
+MEASURE 'FactTransaction'[Credit Frequency P25] =
+VAR ProfileFreq = CALCULATETABLE (
+    ADDCOLUMNS ( VALUES ( DimCustomer[client_id] ), "@Freq", [Credit Frequency 12M] ),
+    REMOVEFILTERS ( DimCustomer )
+)
+RETURN PERCENTILEX.INC ( FILTER ( ProfileFreq, NOT ISBLANK ( [@Freq] ) ), [@Freq], 0.25 )
+
+MEASURE 'FactTransaction'[High Score Low Use] =
+VAR Cut = [Credit Frequency P25]
+VAR HighScore = CALCULATETABLE ( VALUES ( DimCustomer[client_id] ), KEEPFILTERS ( DimCustomer[credit_score] >= 740 ) )
+RETURN IF ( NOT ISBLANK ( Cut ),
+    COUNTROWS ( FILTER ( HighScore, NOT ISBLANK ( [Credit Frequency 12M] ) && [Credit Frequency 12M] <= Cut ) )
+)
+EVALUATE
+VAR Checks = UNION (
+    ROW ( "Metric", "Insufficient Balance", "Expected", 1773, "Actual", [Code Insufficient Balance] ),
+    ROW ( "Metric", "Bad PIN", "Expected", 395, "Actual", [Code Bad PIN] ),
+    ROW ( "Metric", "Technical Glitch", "Expected", 329, "Actual", [Code Technical Glitch] ),
+    ROW ( "Metric", "Bad Card Number", "Expected", 97, "Actual", [Code Bad Card Number] ),
+    ROW ( "Metric", "Bad Expiration", "Expected", 74, "Actual", [Code Bad Expiration] ),
+    ROW ( "Metric", "Bad CVV", "Expected", 71, "Actual", [Code Bad CVV] ),
+    ROW ( "Metric", "Bad Zipcode", "Expected", 17, "Actual", [Code Bad Zipcode] ),
+    ROW ( "Metric", "Credit Observed 12M", "Expected", 156, "Actual", [Credit Observed 12M] ),
+    ROW ( "Metric", "Credit Frequency P25", "Expected", 4.395833333333, "Actual", [Credit Frequency P25] ),
+    ROW ( "Metric", "High Score Low Use", "Expected", 15, "Actual", [High Score Low Use] )
+)
+RETURN ADDCOLUMNS ( Checks, "Status", IF ( ABS ( [Expected] - [Actual] ) < 0.000001, "PASS", "CHECK" ) )

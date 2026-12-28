@@ -1,0 +1,2 @@
+mcc_id (Primary Key),Unique identifier for each Merchant Category Code.
+Description,"Description of the merchant category (e.g., grocery, travel, entertainment)."

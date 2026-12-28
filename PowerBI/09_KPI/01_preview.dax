@@ -1,0 +1,595 @@
+// DAX Query View: Run toàn file. Chưa chọn Update model. Các measure tạm chỉ có hiệu lực cho truy vấn.
+DEFINE
+MEASURE 'FactTransaction'[Source Start] =
+CALCULATE ( MIN ( FactTransaction[transaction_date] ), REMOVEFILTERS () )
+
+MEASURE 'FactTransaction'[Source End] =
+CALCULATE ( MAX ( FactTransaction[transaction_date] ), REMOVEFILTERS () )
+
+MEASURE 'FactTransaction'[As Of] =
+VAR LastVisible = MIN ( MAX ( DimDate[date] ), [Source End] )
+RETURN IF ( MIN ( DimDate[date] ) <= LastVisible, LastVisible )
+
+MEASURE 'FactTransaction'[Customers] =
+COUNTROWS ( DimCustomer )
+
+MEASURE 'FactTransaction'[Cards] =
+CALCULATE (
+    COUNTROWS ( DimCard ),
+    KEEPFILTERS ( TREATAS ( VALUES ( DimCustomer[client_id] ), DimCard[client_id] ) )
+)
+
+MEASURE 'FactTransaction'[Attempts] =
+COUNTROWS ( FactTransaction )
+
+MEASURE 'FactTransaction'[Customers With Logs] =
+DISTINCTCOUNT ( FactTransaction[client_id] )
+
+MEASURE 'FactTransaction'[Cards With Logs] =
+DISTINCTCOUNT ( FactTransaction[card_id] )
+
+MEASURE 'FactTransaction'[Gross Spending] =
+CALCULATE (
+    SUM ( FactTransaction[amount] ),
+    KEEPFILTERS ( FactTransaction[is_error] == FALSE () ),
+    KEEPFILTERS ( FactTransaction[amount] > 0 )
+)
+
+MEASURE 'FactTransaction'[Net Spending] =
+CALCULATE (
+    SUM ( FactTransaction[amount] ),
+    KEEPFILTERS ( FactTransaction[is_error] == FALSE () )
+)
+
+MEASURE 'FactTransaction'[Refund Amount] =
+VAR Refunds = CALCULATE (
+    SUM ( FactTransaction[amount] ),
+    KEEPFILTERS ( FactTransaction[is_error] == FALSE () ),
+    KEEPFILTERS ( FactTransaction[amount] < 0 )
+)
+RETURN IF ( [Attempts] > 0, - COALESCE ( Refunds, 0 ) )
+
+MEASURE 'FactTransaction'[Purchase Transactions] =
+CALCULATE (
+    [Attempts],
+    KEEPFILTERS ( FactTransaction[is_error] == FALSE () ),
+    KEEPFILTERS ( FactTransaction[amount] > 0 )
+)
+
+MEASURE 'FactTransaction'[Spending Customers] =
+CALCULATE (
+    [Customers With Logs],
+    KEEPFILTERS ( FactTransaction[is_error] == FALSE () ),
+    KEEPFILTERS ( FactTransaction[amount] > 0 )
+)
+
+MEASURE 'FactTransaction'[Spending Cards] =
+CALCULATE (
+    [Cards With Logs],
+    KEEPFILTERS ( FactTransaction[is_error] == FALSE () ),
+    KEEPFILTERS ( FactTransaction[amount] > 0 )
+)
+
+MEASURE 'FactTransaction'[ATV] =
+DIVIDE ( [Gross Spending], [Purchase Transactions] )
+
+MEASURE 'FactTransaction'[Frequency] =
+DIVIDE ( [Purchase Transactions], [Spending Customers] )
+
+MEASURE 'FactTransaction'[Spending per Customer] =
+DIVIDE ( [Gross Spending], [Spending Customers] )
+
+MEASURE 'FactTransaction'[Spending per Card] =
+DIVIDE ( [Gross Spending], [Spending Cards] )
+
+MEASURE 'FactTransaction'[Frequency per Card] =
+DIVIDE ( [Purchase Transactions], [Spending Cards] )
+
+MEASURE 'FactTransaction'[Average Annual Income] =
+AVERAGE ( DimCustomer[yearly_income] )
+
+MEASURE 'FactTransaction'[Customer Log Coverage] =
+DIVIDE ( [Customers With Logs], [Customers] )
+
+MEASURE 'FactTransaction'[Card Coverage] =
+DIVIDE ( [Cards With Logs], [Cards] )
+
+MEASURE 'FactTransaction'[Cards Without Logs] =
+IF ( [Cards] > 0 && NOT ISBLANK ( [As Of] ), [Cards] - COALESCE ( [Cards With Logs], 0 ) )
+
+MEASURE 'FactTransaction'[Gross ex Transfer] =
+CALCULATE ( [Gross Spending], KEEPFILTERS ( DimMCC[is_money_transfer] == FALSE () ) )
+
+MEASURE 'FactTransaction'[MCC Share] =
+DIVIDE ( [Gross Spending], CALCULATE ( [Gross Spending], REMOVEFILTERS ( DimMCC[mcc_label], DimMCC[mcc_id] ) ) )
+
+MEASURE 'FactTransaction'[Average Daily Spending] =
+VAR BeginDate = [Source Start]
+VAR EndDate = [Source End]
+VAR DayCount = COUNTROWS ( FILTER ( VALUES ( DimDate[date] ), DimDate[date] >= BeginDate && DimDate[date] <= EndDate ) )
+RETURN DIVIDE ( [Gross Spending], DayCount )
+
+MEASURE 'FactTransaction'[Error Attempts] =
+VAR N = CALCULATE ( [Attempts], KEEPFILTERS ( FactTransaction[is_error] == TRUE () ) )
+RETURN IF ( [Attempts] > 0, COALESCE ( N, 0 ) )
+
+MEASURE 'FactTransaction'[Error Rate] =
+DIVIDE ( [Error Attempts], [Attempts] )
+
+MEASURE 'FactTransaction'[No Error Rate] =
+IF ( [Attempts] > 0, 1 - [Error Rate] )
+
+MEASURE 'FactTransaction'[Bad PIN Attempts] =
+VAR N = CALCULATE ( [Attempts], KEEPFILTERS ( FactTransaction[is_bad_pin] == TRUE () ) )
+RETURN IF ( [Attempts] > 0, COALESCE ( N, 0 ) )
+
+MEASURE 'FactTransaction'[PIN Customers] =
+VAR N = CALCULATE ( [Customers With Logs], KEEPFILTERS ( FactTransaction[is_bad_pin] == TRUE () ) )
+RETURN IF ( [Attempts] > 0, COALESCE ( N, 0 ) )
+
+MEASURE 'FactTransaction'[PIN per 1000] =
+DIVIDE ( 1000 * [Bad PIN Attempts], [Attempts] )
+
+MEASURE 'FactTransaction'[Median Credit Score] =
+MEDIAN ( DimCustomer[credit_score] )
+
+MEASURE 'FactTransaction'[Median Debt Ratio] =
+MEDIAN ( DimCustomer[debt_to_annual_income] )
+
+MEASURE 'FactTransaction'[Debt P75] =
+CALCULATE ( PERCENTILE.INC ( DimCustomer[debt_to_annual_income], 0.75 ), REMOVEFILTERS () )
+
+MEASURE 'FactTransaction'[Review Customers] =
+VAR Cut = [Debt P75]
+VAR N = CALCULATE (
+    [Customers],
+    KEEPFILTERS ( DimCustomer[credit_score_bucket] IN { "Poor", "Fair" } ),
+    KEEPFILTERS ( DimCustomer[debt_to_annual_income] > Cut )
+)
+RETURN IF ( [Customers] > 0, COALESCE ( N, 0 ) )
+
+MEASURE 'FactTransaction'[Review Share] =
+DIVIDE ( [Review Customers], [Customers] )
+
+MEASURE 'FactTransaction'[Income P90] =
+CALCULATE ( PERCENTILE.INC ( DimCustomer[yearly_income], 0.90 ), REMOVEFILTERS () )
+
+MEASURE 'FactTransaction'[High Income Profiles] =
+VAR Cut = [Income P90]
+RETURN CALCULATE ( [Customers], KEEPFILTERS ( DimCustomer[yearly_income] >= Cut ) )
+
+MEASURE 'FactTransaction'[VIP Window End] =
+VAR D = [As Of]
+VAR LastFull = IF ( D = EOMONTH ( D, 0 ), D, EOMONTH ( D, -1 ) )
+RETURN IF ( NOT ISBLANK ( D ) && EOMONTH ( LastFull, -12 ) + 1 >= [Source Start], LastFull )
+
+MEASURE 'FactTransaction'[High Income With Logs 12M] =
+VAR D = [VIP Window End]
+VAR Cut = [Income P90]
+RETURN IF ( NOT ISBLANK ( D ),
+    CALCULATE ( [Customers With Logs],
+        KEEPFILTERS ( DimCustomer[yearly_income] >= Cut ),
+        FILTER ( ALL ( DimDate ), DimDate[date] > EOMONTH ( D, -12 ) && DimDate[date] <= D ),
+        REMOVEFILTERS ( DimMCC ), REMOVEFILTERS ( DimCard )
+    )
+)
+
+MEASURE 'FactTransaction'[Months With Spend 12M] =
+VAR D = [VIP Window End]
+RETURN IF ( NOT ISBLANK ( D ),
+    CALCULATE (
+        COUNTROWS ( FILTER ( VALUES ( DimDate[year_month] ), [Purchase Transactions] > 0 ) ),
+        FILTER ( ALL ( DimDate ), DimDate[date] > EOMONTH ( D, -12 ) && DimDate[date] <= D ),
+        REMOVEFILTERS ( DimMCC ), REMOVEFILTERS ( DimCard )
+    )
+)
+
+MEASURE 'FactTransaction'[Potential VIP] =
+VAR Cut = [Income P90]
+VAR Candidates = CALCULATETABLE (
+    VALUES ( DimCustomer[client_id] ),
+    KEEPFILTERS ( DimCustomer[yearly_income] >= Cut )
+)
+VAR N = COUNTROWS ( FILTER ( Candidates, [Months With Spend 12M] >= 9 ) )
+RETURN IF ( NOT ISBLANK ( [VIP Window End] ) && [High Income With Logs 12M] > 0, COALESCE ( N, 0 ) )
+
+MEASURE 'FactTransaction'[Spending 12M] =
+VAR D = [VIP Window End]
+RETURN IF ( NOT ISBLANK ( D ), CALCULATE ( [Gross Spending],
+    FILTER ( ALL ( DimDate ), DimDate[date] > EOMONTH ( D, -12 ) && DimDate[date] <= D ),
+    REMOVEFILTERS ( DimCard )
+) )
+
+MEASURE 'FactTransaction'[VIP Spending 12M] =
+VAR Cut = [Income P90]
+VAR Candidates = CALCULATETABLE ( VALUES ( DimCustomer[client_id] ), KEEPFILTERS ( DimCustomer[yearly_income] >= Cut ) )
+VAR Eligible = FILTER ( Candidates, [Months With Spend 12M] >= 9 )
+RETURN CALCULATE ( [Spending 12M], KEEPFILTERS ( Eligible ) )
+
+MEASURE 'FactTransaction'[VIP MCC Share] =
+DIVIDE ( [VIP Spending 12M], CALCULATE ( [VIP Spending 12M], REMOVEFILTERS ( DimMCC ) ) )
+
+MEASURE 'FactTransaction'[All MCC Share 12M] =
+DIVIDE (
+    CALCULATE ( [Spending 12M], REMOVEFILTERS ( DimCustomer ) ),
+    CALCULATE ( [Spending 12M], REMOVEFILTERS ( DimCustomer ), REMOVEFILTERS ( DimMCC ) )
+)
+
+MEASURE 'FactTransaction'[Credit Holders] =
+CALCULATE (
+    DISTINCTCOUNT ( DimCard[client_id] ),
+    KEEPFILTERS ( DimCard[card_type] = "Credit" ),
+    KEEPFILTERS ( TREATAS ( VALUES ( DimCustomer[client_id] ), DimCard[client_id] ) )
+)
+
+MEASURE 'FactTransaction'[Credit Limit Recorded] =
+CALCULATE (
+    SUM ( DimCard[credit_limit] ),
+    KEEPFILTERS ( DimCard[card_type] = "Credit" ),
+    KEEPFILTERS ( TREATAS ( VALUES ( DimCustomer[client_id] ), DimCard[client_id] ) )
+)
+
+MEASURE 'FactTransaction'[Zero Limit Holders] =
+VAR N = COUNTROWS ( FILTER ( VALUES ( DimCustomer[client_id] ), [Credit Limit Recorded] == 0 ) )
+RETURN IF ( [Credit Holders] > 0, COALESCE ( N, 0 ) )
+
+MEASURE 'FactTransaction'[Credit Spend 30D] =
+VAR D = [As Of]
+RETURN IF ( NOT ISBLANK ( D ) && D - 29 >= [Source Start],
+    CALCULATE ( [Gross Spending],
+        KEEPFILTERS ( DimCard[card_type] = "Credit" ),
+        FILTER ( ALL ( DimDate ), DimDate[date] >= D - 29 && DimDate[date] <= D )
+    )
+)
+
+MEASURE 'FactTransaction'[Credit Spenders 30D] =
+VAR D = [As Of]
+RETURN IF ( NOT ISBLANK ( D ) && D - 29 >= [Source Start],
+    CALCULATE ( [Spending Customers],
+        KEEPFILTERS ( DimCard[card_type] = "Credit" ),
+        FILTER ( ALL ( DimDate ), DimDate[date] >= D - 29 && DimDate[date] <= D )
+    )
+)
+
+MEASURE 'FactTransaction'[Eligible Credit 30D] =
+VAR N = COUNTROWS (
+    FILTER ( VALUES ( DimCustomer[client_id] ), [Credit Spend 30D] > 0 && [Credit Limit Recorded] > 0 )
+)
+RETURN IF ( [Credit Spenders 30D] > 0, COALESCE ( N, 0 ) )
+
+MEASURE 'FactTransaction'[Median Credit Ratio 30D] =
+VAR Eligible = FILTER (
+    VALUES ( DimCustomer[client_id] ),
+    [Credit Spend 30D] > 0 && [Credit Limit Recorded] > 0
+)
+RETURN MEDIANX ( Eligible, DIVIDE ( [Credit Spend 30D], [Credit Limit Recorded] ) )
+
+MEASURE 'FactTransaction'[Multi State Alerts] =
+VAR DailyStates =
+    CALCULATETABLE (
+        SUMMARIZE (
+            FactTransaction, FactTransaction[client_id], FactTransaction[transaction_date],
+            FactTransaction[merchant_state]
+        ),
+        REMOVEFILTERS ( DimCard ), REMOVEFILTERS ( DimMCC ),
+        REMOVEFILTERS ( FactTransaction[transaction_method], FactTransaction[merchant_city], FactTransaction[merchant_state] )
+    )
+VAR USStates = FILTER ( DailyStates,
+    FactTransaction[merchant_state] IN {
+        "AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD",
+        "MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC",
+        "SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"
+    }
+)
+VAR PerDay = GROUPBY ( USStates, FactTransaction[client_id], FactTransaction[transaction_date],
+    "@States", SUMX ( CURRENTGROUP (), 1 )
+)
+VAR N = COUNTROWS ( FILTER ( PerDay, [@States] >= 3 ) )
+RETURN IF ( CALCULATE ( [Attempts], REMOVEFILTERS ( DimCard ), REMOVEFILTERS ( DimMCC ),
+    REMOVEFILTERS ( FactTransaction[transaction_method], FactTransaction[merchant_city], FactTransaction[merchant_state] ) ) > 0, COALESCE ( N, 0 ) )
+
+MEASURE 'FactTransaction'[MCC P95] =
+VAR CodeValue = SELECTEDVALUE ( DimMCC[mcc_id] )
+RETURN IF ( NOT ISBLANK ( CodeValue ),
+    CALCULATE (
+        PERCENTILE.INC ( FactTransaction[amount], 0.95 ),
+        REMOVEFILTERS (),
+        DimMCC[mcc_id] = CodeValue,
+        FactTransaction[amount] > 0,
+        FactTransaction[is_error] == FALSE ()
+    )
+)
+
+MEASURE 'FactTransaction'[Outlier Transactions] =
+VAR N = SUMX (
+    VALUES ( DimMCC[mcc_id] ),
+    VAR Cut = [MCC P95]
+    RETURN IF ( NOT ISBLANK ( Cut ),
+        CALCULATE ( [Purchase Transactions], KEEPFILTERS ( FactTransaction[amount] > Cut ) )
+    )
+)
+RETURN IF ( [Purchase Transactions] > 0, COALESCE ( N, 0 ) )
+
+MEASURE 'FactTransaction'[Outlier Spending] =
+VAR Dollars = SUMX (
+    VALUES ( DimMCC[mcc_id] ),
+    VAR Cut = [MCC P95]
+    RETURN IF ( NOT ISBLANK ( Cut ),
+        CALCULATE ( [Gross Spending], KEEPFILTERS ( FactTransaction[amount] > Cut ) )
+    )
+)
+RETURN IF ( [Purchase Transactions] > 0, COALESCE ( Dollars, 0 ) )
+
+MEASURE 'FactTransaction'[Outlier Spending Share] =
+DIVIDE ( [Outlier Spending], [Gross Spending] )
+
+MEASURE 'FactTransaction'[Comparable Period] =
+VAR FirstVisible = MIN ( DimDate[date] )
+VAR LastVisible = MAX ( DimDate[date] )
+RETURN IF (
+    NOT ISBLANK ( FirstVisible ) && DAY ( FirstVisible ) = 1 && LastVisible = EOMONTH ( LastVisible, 0 )
+        && LastVisible <= [Source End] && EDATE ( FirstVisible, -12 ) >= [Source Start]
+        && COUNTROWS ( VALUES ( DimDate[date] ) ) = LastVisible - FirstVisible + 1, 1, 0
+)
+
+MEASURE 'FactTransaction'[Gross Spending PY] =
+VAR PriorStart = EDATE ( MIN ( DimDate[date] ), -12 )
+VAR PriorEnd = EOMONTH ( MAX ( DimDate[date] ), -12 )
+RETURN IF ( [Comparable Period] = 1,
+    CALCULATE ( [Gross Spending], FILTER ( ALL ( DimDate ), DimDate[date] >= PriorStart && DimDate[date] <= PriorEnd ) )
+)
+
+MEASURE 'FactTransaction'[Gross Spending Delta] =
+VAR BaseValue = [Gross Spending PY]
+VAR ThisValue = [Gross Spending]
+RETURN IF ( NOT ISBLANK ( BaseValue ) && NOT ISBLANK ( ThisValue ), ThisValue - BaseValue )
+
+MEASURE 'FactTransaction'[Gross Spending YoY] =
+VAR BaseValue = [Gross Spending PY]
+RETURN IF ( BaseValue > 0, DIVIDE ( [Gross Spending Delta], BaseValue ) )
+
+MEASURE 'FactTransaction'[Net Spending PY] =
+VAR PriorStart = EDATE ( MIN ( DimDate[date] ), -12 )
+VAR PriorEnd = EOMONTH ( MAX ( DimDate[date] ), -12 )
+RETURN IF ( [Comparable Period] = 1,
+    CALCULATE ( [Net Spending], FILTER ( ALL ( DimDate ), DimDate[date] >= PriorStart && DimDate[date] <= PriorEnd ) )
+)
+
+MEASURE 'FactTransaction'[Net Spending Delta] =
+VAR BaseValue = [Net Spending PY]
+VAR ThisValue = [Net Spending]
+RETURN IF ( NOT ISBLANK ( BaseValue ) && NOT ISBLANK ( ThisValue ), ThisValue - BaseValue )
+
+MEASURE 'FactTransaction'[Net Spending YoY] =
+VAR BaseValue = [Net Spending PY]
+RETURN IF ( BaseValue > 0, DIVIDE ( [Net Spending Delta], BaseValue ) )
+
+MEASURE 'FactTransaction'[Spending Customers PY] =
+VAR PriorStart = EDATE ( MIN ( DimDate[date] ), -12 )
+VAR PriorEnd = EOMONTH ( MAX ( DimDate[date] ), -12 )
+RETURN IF ( [Comparable Period] = 1,
+    CALCULATE ( [Spending Customers], FILTER ( ALL ( DimDate ), DimDate[date] >= PriorStart && DimDate[date] <= PriorEnd ) )
+)
+
+MEASURE 'FactTransaction'[Spending Customers Delta] =
+VAR BaseValue = [Spending Customers PY]
+VAR ThisValue = [Spending Customers]
+RETURN IF ( NOT ISBLANK ( BaseValue ) && NOT ISBLANK ( ThisValue ), ThisValue - BaseValue )
+
+MEASURE 'FactTransaction'[Spending Customers YoY] =
+VAR BaseValue = [Spending Customers PY]
+RETURN IF ( BaseValue > 0, DIVIDE ( [Spending Customers Delta], BaseValue ) )
+
+MEASURE 'FactTransaction'[Purchase Transactions PY] =
+VAR PriorStart = EDATE ( MIN ( DimDate[date] ), -12 )
+VAR PriorEnd = EOMONTH ( MAX ( DimDate[date] ), -12 )
+RETURN IF ( [Comparable Period] = 1,
+    CALCULATE ( [Purchase Transactions], FILTER ( ALL ( DimDate ), DimDate[date] >= PriorStart && DimDate[date] <= PriorEnd ) )
+)
+
+MEASURE 'FactTransaction'[Purchase Transactions Delta] =
+VAR BaseValue = [Purchase Transactions PY]
+VAR ThisValue = [Purchase Transactions]
+RETURN IF ( NOT ISBLANK ( BaseValue ) && NOT ISBLANK ( ThisValue ), ThisValue - BaseValue )
+
+MEASURE 'FactTransaction'[Purchase Transactions YoY] =
+VAR BaseValue = [Purchase Transactions PY]
+RETURN IF ( BaseValue > 0, DIVIDE ( [Purchase Transactions Delta], BaseValue ) )
+
+MEASURE 'FactTransaction'[ATV PY] =
+VAR PriorStart = EDATE ( MIN ( DimDate[date] ), -12 )
+VAR PriorEnd = EOMONTH ( MAX ( DimDate[date] ), -12 )
+RETURN IF ( [Comparable Period] = 1,
+    CALCULATE ( [ATV], FILTER ( ALL ( DimDate ), DimDate[date] >= PriorStart && DimDate[date] <= PriorEnd ) )
+)
+
+MEASURE 'FactTransaction'[ATV Delta] =
+VAR BaseValue = [ATV PY]
+VAR ThisValue = [ATV]
+RETURN IF ( NOT ISBLANK ( BaseValue ) && NOT ISBLANK ( ThisValue ), ThisValue - BaseValue )
+
+MEASURE 'FactTransaction'[ATV YoY] =
+VAR BaseValue = [ATV PY]
+RETURN IF ( BaseValue > 0, DIVIDE ( [ATV Delta], BaseValue ) )
+
+MEASURE 'FactTransaction'[Frequency PY] =
+VAR PriorStart = EDATE ( MIN ( DimDate[date] ), -12 )
+VAR PriorEnd = EOMONTH ( MAX ( DimDate[date] ), -12 )
+RETURN IF ( [Comparable Period] = 1,
+    CALCULATE ( [Frequency], FILTER ( ALL ( DimDate ), DimDate[date] >= PriorStart && DimDate[date] <= PriorEnd ) )
+)
+
+MEASURE 'FactTransaction'[Frequency Delta] =
+VAR BaseValue = [Frequency PY]
+VAR ThisValue = [Frequency]
+RETURN IF ( NOT ISBLANK ( BaseValue ) && NOT ISBLANK ( ThisValue ), ThisValue - BaseValue )
+
+MEASURE 'FactTransaction'[Frequency YoY] =
+VAR BaseValue = [Frequency PY]
+RETURN IF ( BaseValue > 0, DIVIDE ( [Frequency Delta], BaseValue ) )
+
+MEASURE 'FactTransaction'[Refund Amount PY] =
+VAR PriorStart = EDATE ( MIN ( DimDate[date] ), -12 )
+VAR PriorEnd = EOMONTH ( MAX ( DimDate[date] ), -12 )
+RETURN IF ( [Comparable Period] = 1,
+    CALCULATE ( [Refund Amount], FILTER ( ALL ( DimDate ), DimDate[date] >= PriorStart && DimDate[date] <= PriorEnd ) )
+)
+
+MEASURE 'FactTransaction'[Refund Amount Delta] =
+VAR BaseValue = [Refund Amount PY]
+VAR ThisValue = [Refund Amount]
+RETURN IF ( NOT ISBLANK ( BaseValue ) && NOT ISBLANK ( ThisValue ), ThisValue - BaseValue )
+
+MEASURE 'FactTransaction'[Refund Amount YoY] =
+VAR BaseValue = [Refund Amount PY]
+RETURN IF ( BaseValue > 0, DIVIDE ( [Refund Amount Delta], BaseValue ) )
+
+MEASURE 'FactTransaction'[Gross ex Transfer PY] =
+VAR PriorStart = EDATE ( MIN ( DimDate[date] ), -12 )
+VAR PriorEnd = EOMONTH ( MAX ( DimDate[date] ), -12 )
+RETURN IF ( [Comparable Period] = 1,
+    CALCULATE ( [Gross ex Transfer], FILTER ( ALL ( DimDate ), DimDate[date] >= PriorStart && DimDate[date] <= PriorEnd ) )
+)
+
+MEASURE 'FactTransaction'[Gross ex Transfer Delta] =
+VAR BaseValue = [Gross ex Transfer PY]
+VAR ThisValue = [Gross ex Transfer]
+RETURN IF ( NOT ISBLANK ( BaseValue ) && NOT ISBLANK ( ThisValue ), ThisValue - BaseValue )
+
+MEASURE 'FactTransaction'[Gross ex Transfer YoY] =
+VAR BaseValue = [Gross ex Transfer PY]
+RETURN IF ( BaseValue > 0, DIVIDE ( [Gross ex Transfer Delta], BaseValue ) )
+
+MEASURE 'FactTransaction'[Attempts PY] =
+VAR PriorStart = EDATE ( MIN ( DimDate[date] ), -12 )
+VAR PriorEnd = EOMONTH ( MAX ( DimDate[date] ), -12 )
+RETURN IF ( [Comparable Period] = 1,
+    CALCULATE ( [Attempts], FILTER ( ALL ( DimDate ), DimDate[date] >= PriorStart && DimDate[date] <= PriorEnd ) )
+)
+
+MEASURE 'FactTransaction'[Attempts Delta] =
+VAR BaseValue = [Attempts PY]
+VAR ThisValue = [Attempts]
+RETURN IF ( NOT ISBLANK ( BaseValue ) && NOT ISBLANK ( ThisValue ), ThisValue - BaseValue )
+
+MEASURE 'FactTransaction'[Attempts YoY] =
+VAR BaseValue = [Attempts PY]
+RETURN IF ( BaseValue > 0, DIVIDE ( [Attempts Delta], BaseValue ) )
+
+MEASURE 'FactTransaction'[Direct State Spending] =
+CALCULATE (
+    [Gross Spending],
+    KEEPFILTERS ( FactTransaction[transaction_method] IN { "Chip Transaction", "Swipe Transaction" } ),
+    KEEPFILTERS ( FactTransaction[merchant_state] IN {
+        "AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD",
+        "MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC",
+        "SD","TN","TX","UT","VT","VA","WA","WI","WV","WY"
+    } )
+)
+
+MEASURE 'FactTransaction'[PIN Share] =
+DIVIDE ( [Bad PIN Attempts], [Error Attempts] )
+
+MEASURE 'FactTransaction'[Credit Spend Ratio 30D] =
+IF ( HASONEVALUE ( DimCustomer[client_id] ), DIVIDE ( [Credit Spend 30D], [Credit Limit Recorded] ) )
+
+MEASURE 'FactTransaction'[Outlier Rate] =
+DIVIDE ( [Outlier Transactions], [Purchase Transactions] )
+
+MEASURE 'FactTransaction'[VIP Count 12M Full] =
+VAR Cut = [Income P90]
+VAR Candidates = CALCULATETABLE ( VALUES ( DimCustomer[client_id] ), KEEPFILTERS ( DimCustomer[yearly_income] >= Cut ) )
+RETURN IF ( [High Income With Logs 12M] > 0, COALESCE ( COUNTROWS ( FILTER ( Candidates, [Months With Spend 12M] = 12 ) ), 0 ) )
+
+EVALUATE
+VAR Checks =
+    UNION (
+        ROW ( "Test", "Full / Customers", "Expected", 2000, "Actual", [Customers] ),
+        ROW ( "Test", "Full / Cards", "Expected", 6146, "Actual", [Cards] ),
+        ROW ( "Test", "Full / Attempts", "Expected", 157224, "Actual", [Attempts] ),
+        ROW ( "Test", "Full / Customers With Logs", "Expected", 303, "Actual", [Customers With Logs] ),
+        ROW ( "Test", "Full / Cards With Logs", "Expected", 896, "Actual", [Cards With Logs] ),
+        ROW ( "Test", "Full / Gross Spending", "Expected", 7533887.55, "Actual", [Gross Spending] ),
+        ROW ( "Test", "Full / Net Spending", "Expected", 6706704.55, "Actual", [Net Spending] ),
+        ROW ( "Test", "Full / Refund Amount", "Expected", 827183, "Actual", [Refund Amount] ),
+        ROW ( "Test", "Full / Purchase Transactions", "Expected", 146292, "Actual", [Purchase Transactions] ),
+        ROW ( "Test", "Full / Spending Customers", "Expected", 303, "Actual", [Spending Customers] ),
+        ROW ( "Test", "Full / ATV", "Expected", 51.49897158, "Actual", [ATV] ),
+        ROW ( "Test", "Full / Average Annual Income", "Expected", 45715.882, "Actual", [Average Annual Income] ),
+        ROW ( "Test", "Full / Frequency", "Expected", 482.81188119, "Actual", [Frequency] ),
+        ROW ( "Test", "Full / Spending per Customer", "Expected", 24864.31534653, "Actual", [Spending per Customer] ),
+        ROW ( "Test", "Full / High Income Profiles", "Expected", 200, "Actual", [High Income Profiles] ),
+        ROW ( "Test", "Full / Potential VIP", "Expected", 23, "Actual", [Potential VIP] ),
+        ROW ( "Test", "Full / Cards Without Logs", "Expected", 5250, "Actual", [Cards Without Logs] ),
+        ROW ( "Test", "Full / Card Coverage", "Expected", 0.14578588, "Actual", [Card Coverage] ),
+        ROW ( "Test", "Full / Error Attempts", "Expected", 2738, "Actual", [Error Attempts] ),
+        ROW ( "Test", "Full / Error Rate", "Expected", 0.01741464, "Actual", [Error Rate] ),
+        ROW ( "Test", "Full / Bad PIN Attempts", "Expected", 395, "Actual", [Bad PIN Attempts] ),
+        ROW ( "Test", "Full / PIN Customers", "Expected", 198, "Actual", [PIN Customers] ),
+        ROW ( "Test", "Full / PIN per 1000", "Expected", 2.51233908, "Actual", [PIN per 1000] ),
+        ROW ( "Test", "Full / Median Credit Score", "Expected", 711.5, "Actual", [Median Credit Score] ),
+        ROW ( "Test", "Full / Median Debt Ratio", "Expected", 1.42099563, "Actual", [Median Debt Ratio] ),
+        ROW ( "Test", "Full / Review Customers", "Expected", 136, "Actual", [Review Customers] ),
+        ROW ( "Test", "Full / Multi State Alerts", "Expected", 32, "Actual", [Multi State Alerts] ),
+        ROW ( "Test", "Full / Outlier Transactions", "Expected", 7314, "Actual", [Outlier Transactions] ),
+        ROW ( "Test", "Full / Outlier Spending", "Expected", 1132519.76, "Actual", [Outlier Spending] ),
+        ROW ( "Test", "Full / Credit Limit Recorded", "Expected", 22985700, "Actual", [Credit Limit Recorded] ),
+        ROW ( "Test", "Full / Gross ex Transfer", "Expected", 6958147.55, "Actual", [Gross ex Transfer] ),
+        ROW ( "Test", "Full / Credit Spend 30D", "Expected", 83797.76, "Actual", [Credit Spend 30D] ),
+        ROW ( "Test", "Full / Income P90", "Expected", 68765.2, "Actual", [Income P90] ),
+        ROW ( "Test", "Full / Debt P75", "Expected", 1.95898546, "Actual", [Debt P75] ),
+        ROW ( "Test", "Full / Credit Holders", "Expected", 1313, "Actual", [Credit Holders] ),
+        ROW ( "Test", "Full / Credit Spenders 30D", "Expected", 181, "Actual", [Credit Spenders 30D] ),
+        ROW ( "Test", "Full / Zero Limit Holders", "Expected", 12, "Actual", [Zero Limit Holders] ),
+        ROW ( "Test", "Full / Eligible Credit 30D", "Expected", 179, "Actual", [Eligible Credit 30D] ),
+        ROW ( "Test", "Full / Median Credit Ratio 30D", "Expected", 0.01959021, "Actual", [Median Credit Ratio 30D] ),
+        ROW ( "Test", "Oct24 / Gross Spending", "Expected", 230124.77, "Actual", CALCULATE ( [Gross Spending], DimDate[year_month] = "2024-10" ) ),
+        ROW ( "Test", "Oct24 / Net Spending", "Expected", 204157.77, "Actual", CALCULATE ( [Net Spending], DimDate[year_month] = "2024-10" ) ),
+        ROW ( "Test", "Oct24 / Purchase Transactions", "Expected", 4402, "Actual", CALCULATE ( [Purchase Transactions], DimDate[year_month] = "2024-10" ) ),
+        ROW ( "Test", "Oct24 / Spending Customers", "Expected", 300, "Actual", CALCULATE ( [Spending Customers], DimDate[year_month] = "2024-10" ) ),
+        ROW ( "Test", "Oct24 / Attempts", "Expected", 4733, "Actual", CALCULATE ( [Attempts], DimDate[year_month] = "2024-10" ) ),
+        ROW ( "Test", "Oct24 / Error Attempts", "Expected", 82, "Actual", CALCULATE ( [Error Attempts], DimDate[year_month] = "2024-10" ) ),
+        ROW ( "Test", "Oct24 / Bad PIN Attempts", "Expected", 11, "Actual", CALCULATE ( [Bad PIN Attempts], DimDate[year_month] = "2024-10" ) ),
+        ROW ( "Test", "Oct24 / Potential VIP", "Expected", 23, "Actual", CALCULATE ( [Potential VIP], DimDate[year_month] = "2024-10" ) ),
+        ROW ( "Test", "Oct24 / Eligible Credit 30D", "Expected", 179, "Actual", CALCULATE ( [Eligible Credit 30D], DimDate[year_month] = "2024-10" ) ),
+        ROW ( "Test", "YTD24 / Gross Spending", "Expected", 2216262.61, "Actual", CALCULATE ( [Gross Spending], DimDate[year] = 2024, DimDate[month_number] <= 10 ) ),
+        ROW ( "Test", "YTD24 / Gross Spending PY", "Expected", 2216836.23, "Actual", CALCULATE ( [Gross Spending PY], DimDate[year] = 2024, DimDate[month_number] <= 10 ) ),
+        ROW ( "Test", "YTD24 / Gross Spending Delta", "Expected", -573.62, "Actual", CALCULATE ( [Gross Spending Delta], DimDate[year] = 2024, DimDate[month_number] <= 10 ) ),
+        ROW ( "Test", "YTD24 / Gross ex Transfer Delta", "Expected", -4293.62, "Actual", CALCULATE ( [Gross ex Transfer Delta], DimDate[year] = 2024, DimDate[month_number] <= 10 ) ),
+        ROW ( "Test", "YTD24 / Purchase Transactions Delta", "Expected", -252, "Actual", CALCULATE ( [Purchase Transactions Delta], DimDate[year] = 2024, DimDate[month_number] <= 10 ) ),
+        ROW ( "Test", "YTD24 / Net Spending Delta", "Expected", 669.38, "Actual", CALCULATE ( [Net Spending Delta], DimDate[year] = 2024, DimDate[month_number] <= 10 ) ),
+        ROW ( "Test", "YTD24 / Gross Spending YoY", "Expected", -0.00025875614636630147, "Actual", CALCULATE ( [Gross Spending YoY], DimDate[year] = 2024, DimDate[month_number] <= 10 ) ),
+        ROW ( "Test", "No PY / Gross Spending PY", "Expected", BLANK (), "Actual", CALCULATE ( [Gross Spending PY], DimDate[year] = 2022 ) ),
+        ROW ( "Test", "No PY / Gross Spending YoY", "Expected", BLANK (), "Actual", CALCULATE ( [Gross Spending YoY], DimDate[year] = 2022 ) ),
+        ROW ( "Test", "Empty / Customers", "Expected", 236, "Actual", CALCULATE ( [Customers], DimCustomer[birth_year] >= 1997 ) ),
+        ROW ( "Test", "Empty / Attempts", "Expected", BLANK (), "Actual", CALCULATE ( [Attempts], DimCustomer[birth_year] >= 1997 ) ),
+        ROW ( "Test", "Empty / Error Rate", "Expected", BLANK (), "Actual", CALCULATE ( [Error Rate], DimCustomer[birth_year] >= 1997 ) ),
+        ROW ( "Test", "Empty / ATV", "Expected", BLANK (), "Actual", CALCULATE ( [ATV], DimCustomer[birth_year] >= 1997 ) ),
+        ROW ( "Test", "No history / Potential VIP", "Expected", BLANK (), "Actual", CALCULATE ( [Potential VIP], DimDate[year_month] = "2022-01" ) ),
+        ROW ( "Test", "Card / Bad PIN Attempts", "Expected", 264, "Actual", CALCULATE ( [Bad PIN Attempts], DimCard[card_type] = "Debit", FactTransaction[transaction_method] = "Chip Transaction" ) ),
+        ROW ( "Test", "Card / Attempts", "Expected", 71962, "Actual", CALCULATE ( [Attempts], DimCard[card_type] = "Debit", FactTransaction[transaction_method] = "Chip Transaction" ) ),
+        ROW ( "Test", "Good / Cards", "Expected", 2984, "Actual", CALCULATE ( [Cards], DimCustomer[credit_score_bucket] = "Good" ) ),
+        ROW ( "Test", "Good / Customers", "Expected", 931, "Actual", CALCULATE ( [Customers], DimCustomer[credit_score_bucket] = "Good" ) ),
+        ROW ( "Test", "Good / Credit Limit Recorded", "Expected", 11420300, "Actual", CALCULATE ( [Credit Limit Recorded], DimCustomer[credit_score_bucket] = "Good" ) ),
+        ROW ( "Test", "Good / Gross Spending", "Expected", 4119122.38, "Actual", CALCULATE ( [Gross Spending], DimCustomer[credit_score_bucket] = "Good" ) ),
+        ROW ( "Test", "Good / Credit Spenders 30D", "Expected", 92, "Actual", CALCULATE ( [Credit Spenders 30D], DimCustomer[credit_score_bucket] = "Good" ) ),
+        ROW ( "Test", "Good / Eligible Credit 30D", "Expected", 90, "Actual", CALCULATE ( [Eligible Credit 30D], DimCustomer[credit_score_bucket] = "Good" ) ),
+        ROW ( "Test", "Poor / Credit Holders", "Expected", 35, "Actual", CALCULATE ( [Credit Holders], DimCustomer[credit_score_bucket] = "Poor" ) ),
+        ROW ( "Test", "Poor / Review Customers", "Expected", 27, "Actual", CALCULATE ( [Review Customers], DimCustomer[credit_score_bucket] = "Poor" ) ),
+        ROW ( "Test", "Fair / Credit Holders", "Expected", 189, "Actual", CALCULATE ( [Credit Holders], DimCustomer[credit_score_bucket] = "Fair" ) ),
+        ROW ( "Test", "Fair / Review Customers", "Expected", 109, "Actual", CALCULATE ( [Review Customers], DimCustomer[credit_score_bucket] = "Fair" ) ),
+        ROW ( "Test", "Excellent / Credit Holders", "Expected", 122, "Actual", CALCULATE ( [Credit Holders], DimCustomer[credit_score_bucket] = "Excellent" ) ),
+        ROW ( "Test", "2023 / Attempts", "Expected", 55507, "Actual", CALCULATE ( [Attempts], DimDate[year] = 2023 ) ),
+        ROW ( "Test", "Too late / As Of", "Expected", BLANK (), "Actual", CALCULATE ( [As Of], DimDate[year_month] = "2024-12" ) ),
+        ROW ( "Test", "Too late / Potential VIP", "Expected", BLANK (), "Actual", CALCULATE ( [Potential VIP], DimDate[year_month] = "2024-12" ) ),
+        ROW ( "Test", "Too late / Credit Spenders 30D", "Expected", BLANK (), "Actual", CALCULATE ( [Credit Spenders 30D], DimDate[year_month] = "2024-12" ) )
+    )
+RETURN
+    ADDCOLUMNS (
+        Checks, "Status",
+        IF (
+            ISBLANK ( [Expected] ) = ISBLANK ( [Actual] ) && ABS ( [Expected] - [Actual] ) < 0.000001,
+            "PASS", "CHECK"
+        )
+    )
+ORDER BY [Status], [Test]

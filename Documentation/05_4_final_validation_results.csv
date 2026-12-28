@@ -1,0 +1,60 @@
+﻿test,expected,actual,status
+00 Đúng aurora_bank (1 = đúng),1,1,PASS
+C01 Thẻ,6146,6146,PASS
+C02 ID thẻ duy nhất,6146,6146,PASS
+C03 Chủ thẻ,2000,2000,PASS
+C04 Tổng hạn mức mọi loại,88179698,88179698,PASS
+C05 Tổng số phát hành,9238,9238,PASS
+C06 Hạn mức hoặc tháng không hợp lệ,0,0,PASS
+C07 Hạn mức 0,31,31,PASS
+C08 Mở và hết hạn cùng tháng,248,248,PASS
+C09 Năm đổi PIN sau năm hết hạn,268,268,PASS
+C10 Cờ thẻ sai công thức,0,0,PASS
+F01 Tổng có dấu gồm lỗi,6874483.49,6874483.49,PASS
+F02 Tổng sau JOIN,6874483.49,6874483.49,PASS
+F03 Chi dương không ghi lỗi,7533887.55,7533887.55,PASS
+F04 Hoàn có dấu không ghi lỗi,-827183.00,-827183.00,PASS
+F05 Chi ròng không ghi lỗi,6706704.55,6706704.55,PASS
+F06 Chuyển tiền dương không ghi lỗi,575740.00,575740.00,PASS
+J01 Lệch số thẻ hoặc thiếu chủ,0,0,PASS
+J02 Dòng sau JOIN,157224,157224,PASS
+J03 Thiếu khách,0,0,PASS
+J04 Thiếu thẻ đúng chủ,0,0,PASS
+J05 Thiếu MCC,0,0,PASS
+J06 Lượt trước tháng mở,0,0,PASS
+J07 Chip trên thẻ không xác nhận có chip,0,0,PASS
+J08 Cờ sau hạn lệch với danh mục,0,0,PASS
+M01 Dòng MCC,109,109,PASS
+M02 Mã MCC duy nhất,109,109,PASS
+M03 Mô tả khác nhau,108,108,PASS
+M04 Nhãn khác nhau,109,109,PASS
+M05 Mã chuyển tiền,1,1,PASS
+"M06 Sai mã, mô tả, nhãn hoặc cờ MCC",0,0,PASS
+T01 Lượt giao dịch,157224,157224,PASS
+T02 ID giao dịch duy nhất,157224,157224,PASS
+T03 Khách có log,303,303,PASS
+T04 Thẻ có log,896,896,PASS
+T05 MCC có log,109,109,PASS
+"T06 Thiếu giờ, tiền hoặc sai kênh",0,0,PASS
+T07 Số tháng,34,34,PASS
+T08 Lượt ngoài kỳ,0,0,PASS
+T09 State NULL,17921,17921,PASS
+T10 ZIP NULL,19106,19106,PASS
+T11 Lượt lỗi,2738,2738,PASS
+T12 Bad PIN,395,395,PASS
+T13 Lượt đa lỗi,18,18,PASS
+T14 Địa điểm bất nhất,138,138,PASS
+T15 Lượt sau tháng hết hạn,106870,106870,PASS
+T16 Tiền âm gồm cả lỗi,8184,8184,PASS
+T17 Tiền bằng 0 gồm cả lỗi,121,121,PASS
+T18 Sai phân loại giao dịch hoặc cờ,0,0,PASS
+U01 Hồ sơ,2000,2000,PASS
+U02 ID khách duy nhất,2000,2000,PASS
+U03 Vĩ độ NULL,45,45,PASS
+U04 Kinh độ NULL,0,0,PASS
+U05 Tọa độ ngoài miền,0,0,PASS
+U06 Tổng thu nhập đầu người,46283856,46283856,PASS
+U07 Tổng thu nhập năm,91431764,91431764,PASS
+U08 Tổng nợ,127419388,127419388,PASS
+U09 Thiếu tiền hoặc sai tỷ số nợ,0,0,PASS
+U10 Sai hoặc thiếu nhóm điểm,0,0,PASS

@@ -1,0 +1,47 @@
+// Tạo lần lượt trong DimCustomer qua New column. Không chạy cả file trong DAX Query View.
+
+age_group =
+VAR AgeYears = DimCustomer[current_age]
+RETURN SWITCH ( TRUE (), ISBLANK ( AgeYears ), BLANK (), AgeYears < 25, "01 · <25",
+    AgeYears < 35, "02 · 25–34", AgeYears < 45, "03 · 35–44",
+    AgeYears < 55, "04 · 45–54", AgeYears < 65, "05 · 55–64", "06 · 65+" )
+
+income_group =
+VAR IncomeValue = DimCustomer[yearly_income]
+VAR IncomeList = ALL ( DimCustomer[client_id], DimCustomer[yearly_income] )
+RETURN SWITCH ( TRUE (),
+    ISBLANK ( IncomeValue ), BLANK (),
+    IncomeValue <= PERCENTILEX.INC ( IncomeList, DimCustomer[yearly_income], 0.2 ), "Q1",
+    IncomeValue <= PERCENTILEX.INC ( IncomeList, DimCustomer[yearly_income], 0.4 ), "Q2",
+    IncomeValue <= PERCENTILEX.INC ( IncomeList, DimCustomer[yearly_income], 0.6 ), "Q3",
+    IncomeValue <= PERCENTILEX.INC ( IncomeList, DimCustomer[yearly_income], 0.8 ), "Q4", "Q5" )
+
+debt_ratio_group =
+VAR DebtValue = DimCustomer[debt_to_annual_income]
+VAR DebtList = ALL ( DimCustomer[client_id], DimCustomer[debt_to_annual_income] )
+RETURN SWITCH ( TRUE (),
+    ISBLANK ( DebtValue ), BLANK (),
+    DebtValue <= PERCENTILEX.INC ( DebtList, DimCustomer[debt_to_annual_income], 0.25 ), "Q1",
+    DebtValue <= PERCENTILEX.INC ( DebtList, DimCustomer[debt_to_annual_income], 0.50 ), "Q2",
+    DebtValue <= PERCENTILEX.INC ( DebtList, DimCustomer[debt_to_annual_income], 0.75 ), "Q3", "Q4" )
+
+score_sort =
+VAR Points = DimCustomer[credit_score]
+RETURN SWITCH ( TRUE (), ISBLANK ( Points ), BLANK (), Points < 580, 1, Points < 670, 2,
+    Points < 740, 3, Points < 800, 4, 5 )
+
+// Từ đây dùng New measure sau khi đã có cột. Rows = credit_score_bucket, Columns = debt_ratio_group.
+Risk Row Share =
+DIVIDE ( [Customers], CALCULATE ( [Customers], REMOVEFILTERS ( DimCustomer[debt_ratio_group] ) ) )
+
+Risk Cell =
+IF ( [Customers] > 0,
+    FORMAT ( [Customers], "#,0" ) & " · " & FORMAT ( [Risk Row Share], "0.0%" ) )
+
+Risk Color =
+VAR P = [Risk Row Share]
+VAR ReviewCell = SELECTEDVALUE ( DimCustomer[credit_score_bucket] ) IN { "Poor", "Fair" }
+    && SELECTEDVALUE ( DimCustomer[debt_ratio_group] ) = "Q4"
+RETURN SWITCH ( TRUE (), ISBLANK ( P ), BLANK (),
+    NOT ISINSCOPE ( DimCustomer[debt_ratio_group] ), "#FFFFFF",
+    ReviewCell, "#FFD8B9", P >= 0.30, "#80CAC1", P >= 0.22, "#BAE3DE", "#ECF7F6" )

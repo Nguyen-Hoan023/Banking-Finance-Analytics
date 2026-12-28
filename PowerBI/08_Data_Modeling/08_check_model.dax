@@ -1,0 +1,53 @@
+// Tạo từng measure riêng qua New measure. Mỗi khối kết thúc ở dòng trống.
+// 1. Đếm hồ sơ theo nhóm khách.
+Customers =
+COUNTROWS ( DimCustomer )
+
+// 2. Đếm toàn bộ thẻ của nhóm khách, gồm cả thẻ không có log.
+Cards =
+CALCULATE (
+    COUNTROWS ( DimCard ),
+    KEEPFILTERS ( TREATAS ( VALUES ( DimCustomer[client_id] ), DimCard[client_id] ) )
+)
+
+// 3. Cộng tại cấp thẻ. Chỉ lấy Credit.
+Credit Limit Recorded =
+CALCULATE (
+    SUM ( DimCard[credit_limit] ),
+    KEEPFILTERS ( DimCard[card_type] = "Credit" ),
+    KEEPFILTERS ( TREATAS ( VALUES ( DimCustomer[client_id] ), DimCard[client_id] ) )
+)
+
+// 4. Khách đã có lượt thử trong kỳ.
+Customers With Logs =
+DISTINCTCOUNT ( FactTransaction[client_id] )
+
+// 5. Tổng lượt thử, kể cả lỗi và hoàn tiền.
+Attempts =
+COUNTROWS ( FactTransaction )
+
+// 6. Chi dương không ghi lỗi.
+Gross Spending =
+CALCULATE (
+    SUM ( FactTransaction[amount] ),
+    KEEPFILTERS ( FactTransaction[is_error] = FALSE () ),
+    KEEPFILTERS ( FactTransaction[amount] > 0 )
+)
+
+// 7. Thẻ có log trong kỳ.
+Cards With Logs =
+DISTINCTCOUNT ( FactTransaction[card_id] )
+
+// 8. Lượt có lỗi.
+Error Attempts =
+CALCULATE (
+    [Attempts],
+    KEEPFILTERS ( FactTransaction[is_error] = TRUE () )
+)
+
+// 9. Tổng có dấu của lượt không ghi lỗi.
+Net Spending =
+CALCULATE (
+    SUM ( FactTransaction[amount] ),
+    KEEPFILTERS ( FactTransaction[is_error] = FALSE () )
+)

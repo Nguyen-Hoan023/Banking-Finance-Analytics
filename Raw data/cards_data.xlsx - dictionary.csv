@@ -1,0 +1,12 @@
+id (Primary Key), Unique identifier for each credit card.
+client_id (Foreign Key to users_data.id), Identifier linking the card to its owner in the users_data table.
+card_brand," Brand or issuer of the credit card (e.g., Visa, Mastercard)."
+card_type," Type/category of the card (e.g., debit, credit, etc.)."
+card_number, Unique number on the credit card.
+expires, Expiry date of the credit card.
+cvv, Security code of the card.
+has_chip, Boolean/Flag indicating if the card has an EMV chip.
+num_cards_issued, Total number of cards issued for the same account.
+credit_limit, Credit limit assigned to the card.
+acct_open_date, Date the credit card account was opened.
+year_pin_last_changed, Year the card’s PIN was last changed.
