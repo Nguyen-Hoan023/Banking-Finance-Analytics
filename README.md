@@ -2,7 +2,7 @@
 
 **Tăng trưởng chi tiêu thẻ, giữ chân khách hàng và quản trị rủi ro tín dụng**
 
-`PostgreSQL` · `SQL` · `Power BI` · `DAX` · `Python / pandas`
+`PostgreSQL` · `SQL` · `Power BI` · `DAX` ·`
 
 <details>
 <summary><strong>Mục lục</strong></summary>
