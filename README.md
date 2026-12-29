@@ -249,16 +249,11 @@ Nhà hàng chiếm **7,56%** chi tiêu của nhóm VIP so với **4,16%** toàn 
 
 ## 08. Phát hiện và quyết định được hỗ trợ
 
-### Tăng trưởng và quản lý danh mục thẻ
+### 8.1. Cải thiện trải nghiệm giao dịch và giảm lỗi PIN
 
-| Phát hiện | Quyết định đề xuất | Điều kiện cần kiểm tra |
-|---|---|---|
-| Chi viễn thông giảm 9.040,96 USD, cả số lượt và giá trị mỗi lượt đều giảm | Marketing ưu tiên tìm nhóm khách giảm thanh toán định kỳ | Đối chiếu các tháng cùng kỳ theo khách và kênh thanh toán |
-| 244 thẻ vắng giao dịch nhưng chủ thẻ vẫn dùng thẻ khác | Đội thẻ rà soát nhóm này trước khi đề xuất đóng thẻ | Xác nhận trạng thái tài khoản, lịch sử thay thẻ và nhu cầu của chủ thẻ |
+Trong 157.224 lượt thử, **2.738 lượt ghi lỗi (1,74%)** và 98,26% không ghi lỗi. Có 198 khách gặp lỗi PIN. Thẻ ghi nợ dùng chip chiếm **264/395 lượt sai PIN (66,84%)**, nên đội vận hành có thể ưu tiên nhóm này để giảm số lần gián đoạn thanh toán.
 
-### Ba biện pháp giảm lỗi PIN
-
-Đội vận hành thẻ ưu tiên thẻ ghi nợ dùng chip vì nhóm này chiếm 264 trong 395 lượt sai PIN.
+Kênh quẹt thẻ có tỷ lệ sai PIN cao hơn kênh chip (3,73 so với 2,61 trên 1.000 lượt thử). Khi kiểm tra điểm bán, cần so sánh cùng loại thẻ và phương thức giao dịch.
 
 | Mục tiêu | Thử nghiệm | Chỉ số đánh giá |
 |---|---|---|
@@ -266,13 +261,27 @@ Nhà hàng chiếm **7,56%** chi tiêu của nhóm VIP so với **4,16%** toàn 
 | Tìm điểm bán có lỗi kéo dài | So sánh các điểm bán cùng kênh và loại thẻ, kiểm tra thiết bị tại nơi có tỷ lệ cao nhiều tuần | Lượt sai PIN trên 1.000 lượt thử trước và sau kiểm tra |
 | Hỗ trợ khách thường xuyên sai PIN | Mời khách đặt lại PIN qua ứng dụng sau khi xác thực | Tỷ lệ hoàn tất đặt lại và giao dịch tiếp theo không ghi lỗi |
 
-### Giữ chân và cá nhân hóa ưu đãi cho khách hàng VIP
+### 8.2. Chiến lược giữ chân khách hàng giá trị cao (VIP Care)
 
 **Chọn khách hàng nào?** Aurora Bank có thể mời **23 khách** vào chương trình chăm sóc thử nghiệm. Họ thuộc nhóm 10% thu nhập năm cao nhất trong 2.000 hồ sơ (ngưỡng phân vị 90 là 68.765,20 USD) và có ít nhất một khoản chi dương không ghi lỗi trong tối thiểu 9 tháng từ 11/2023 đến 10/2024. Cả 23 người đều chi đủ 12 tháng, đóng góp **339.556 USD**, tương đương **12,76%** tổng chi cùng kỳ.
 
 Đây là nhóm thu nhập cao có hoạt động thẻ ổn định. Chưa có dữ liệu tài sản ròng để xác nhận khách hàng “siêu giàu”. Với 177 hồ sơ thu nhập cao còn lại, cần xác minh độ đầy đủ của lịch sử giao dịch trước khi đánh giá mức độ gắn bó.
 
-**1. Thử ưu đãi nhà hàng theo thói quen chi tiêu.** Nhà hàng và quán ăn (MCC 5812) chiếm 7,56% tổng chi của nhóm VIP, so với 4,16% toàn mẫu. Tuy nhiên, ba khách đóng góp 55,26% số tiền ăn uống của cả nhóm. Marketing nên thử hoàn tiền có giới hạn hoặc tặng điểm tại nhà hàng đối tác cho **13 khách có chi ở ngành này ít nhất 10 trong 12 tháng**. Với 10 khách còn lại, chọn ngành họ sử dụng đều nhất và xác nhận nhu cầu trước khi gửi ưu đãi.
+| Chỉ số trong 12 tháng | VIP | Khách có chi còn lại |
+|---|---:|---:|
+| Số khách | 23 | 278 |
+| Tỷ trọng khách có chi | 7,64% | 92,36% |
+| Tổng chi (USD) | 339.556,00 | 2.321.323,96 |
+| Chi bình quân mỗi khách (USD) | 14.763,30 | 8.350,09 |
+| Lượt chi mỗi khách mỗi tháng | 16,72 | 14,04 |
+| Giá trị trung bình mỗi lượt (USD) | 73,58 | 49,56 |
+| Tỷ trọng chi tại nhà hàng | 7,56% | 3,66% |
+
+Khách VIP chi bình quân cao hơn **76,8%** so với 278 khách còn lại. Họ giao dịch thường xuyên hơn 19,1% và chi nhiều hơn 48,45% mỗi lượt.
+
+**1. Thử ưu đãi nhà hàng theo thói quen chi tiêu.** Nhà hàng và quán ăn (MCC 5812) chiếm 7,56% tổng chi của nhóm VIP, so với 3,66% ở nhóm khách còn lại. Tuy nhiên, ba khách đóng góp 55,26% số tiền ăn uống của cả nhóm. Marketing nên thử hoàn tiền có giới hạn hoặc tặng điểm tại nhà hàng đối tác cho **13 khách có chi ở ngành này ít nhất 10 trong 12 tháng**. Với 10 khách còn lại, chọn ngành họ sử dụng đều nhất và xác nhận nhu cầu trước khi gửi ưu đãi.
+
+Có 18/23 khách sử dụng ít nhất hai thẻ. Ngân hàng có thể cho phép tích điểm chung theo khách hàng.
 
 **2. Chủ động hỗ trợ khi khách giảm sử dụng thẻ.** Mỗi tháng, đội chăm sóc khách hàng so số lượt chi của từng người với trung vị sáu tháng trước. Nếu tần suất giảm hai tháng liên tiếp, chuyên viên kiểm tra lỗi giao dịch và tình trạng thẻ, sau đó liên hệ để tìm hiểu nguyên nhân. Ưu tiên xử lý trở ngại giao dịch trước khi đề xuất quyền lợi mới.
 
@@ -283,11 +292,29 @@ Nhà hàng chiếm **7,56%** chi tiêu của nhóm VIP so với **4,16%** toàn 
 
 Với 23 khách, nên triển khai theo từng đợt và báo cáo cả số người lẫn tỷ lệ. Các ngưỡng chọn ưu đãi và cảnh báo giảm sử dụng là đề xuất thử nghiệm, chưa được kiểm chứng bằng kết quả chiến dịch.
 
-### Tín dụng và cảnh báo giao dịch
+### 8.3. Quản trị rủi ro tín dụng và phòng ngừa gian lận
+
+**Rà soát tín dụng.** Trong 429 khách có điểm dưới 670, **136 người (6,8% toàn danh mục)** thuộc nhóm 25% có tỷ số nợ trên thu nhập năm cao nhất. Ưu tiên xác minh nghĩa vụ trả nợ và tình trạng quá hạn của nhóm này.
 
 **Rà soát hạn mức.** Trong 156 khách có giao dịch bằng thẻ tín dụng mỗi tháng suốt 12 tháng cuối, 15 người đạt từ 740 điểm và có tần suất chi thuộc 25% thấp nhất. Nên hỏi về nhu cầu sử dụng trước. Việc xét tăng hạn mức cần thêm lịch sử thu nhập, bằng chứng tất toán, tình trạng quá hạn và xác nhận thẻ còn hiệu lực.
 
-**Xác minh giao dịch.** Đội rủi ro có thể ưu tiên những khoản vượt ngưỡng ngành đồng thời có dấu hiệu bất thường về địa điểm trên cùng một thẻ. Cần ghi nhận kết quả xác minh để đo tỷ lệ cảnh báo đúng trước khi áp dụng rộng hơn.
+**Sàng lọc giao dịch nghi vấn**
+
+| Phát hiện | Quy mô | Hướng xử lý |
+|---|---:|---|
+| Khoản chi vượt phân vị 95 của ngành | 7.314 lượt, chiếm 15,03% tổng chi | Đối chiếu với thói quen chi tiêu của từng khách |
+| Giao dịch tại ít nhất ba bang trong ngày | 32 trường hợp ở 31 khách | Kiểm tra cùng thẻ, thời gian và kênh giao dịch trực tiếp |
+| Thông tin địa điểm bất nhất | 138 lượt | Xác minh dữ liệu điểm bán trước khi đánh giá rủi ro |
+
+Ưu tiên xác minh các giao dịch có nhiều tín hiệu đồng thời. Theo dõi tỷ lệ cảnh báo đúng và tỷ lệ báo động giả khi có kết quả điều tra. Dữ liệu hiện tại chưa xác nhận gian lận hay vỡ nợ.
+
+### 8.4. Thúc đẩy tăng trưởng chi tiêu
+
+Trong 10 tháng đầu năm 2024, tổng chi giảm 0,026% so với cùng kỳ. Loại trừ chuyển tiền, mức giảm là **4.293,62 USD**. Riêng viễn thông giảm 9.040,96 USD. Marketing có thể thử ưu đãi thanh toán hóa đơn tự động và đo số lượt chi tăng thêm so với nhóm đối chứng.
+
+### 8.5. Tối ưu hiệu quả quản lý danh mục thẻ
+
+Trong 5.250 thẻ không ghi nhận giao dịch, **244 thẻ thuộc 172 khách vẫn dùng thẻ khác**. Ưu tiên xác minh tình trạng thay thẻ, gia hạn và nhu cầu sử dụng trước khi đề xuất kích hoạt lại hoặc đóng thẻ. Theo dõi tỷ lệ tái kích hoạt và chi phí duy trì tiết kiệm được.
 
 <a id="tai-lap"></a>
 
