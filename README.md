@@ -256,19 +256,32 @@ Nhà hàng chiếm **7,56%** chi tiêu của nhóm VIP so với **4,16%** toàn 
 | Chi viễn thông giảm 9.040,96 USD, cả số lượt và giá trị mỗi lượt đều giảm | Marketing ưu tiên tìm nhóm khách giảm thanh toán định kỳ | Đối chiếu các tháng cùng kỳ theo khách và kênh thanh toán |
 | 244 thẻ vắng giao dịch nhưng chủ thẻ vẫn dùng thẻ khác | Đội thẻ rà soát nhóm này trước khi đề xuất đóng thẻ | Xác nhận trạng thái tài khoản, lịch sử thay thẻ và nhu cầu của chủ thẻ |
 
-### Ba biện pháp giảm lỗi PIN và hai chiến lược giữ chân khách hàng
+### Ba biện pháp giảm lỗi PIN
 
-Đội vận hành thẻ phụ trách ba thử nghiệm đầu. Đội chăm sóc khách hàng phụ trách hai thử nghiệm cuối.
+Đội vận hành thẻ ưu tiên thẻ ghi nợ dùng chip vì nhóm này chiếm 264 trong 395 lượt sai PIN.
 
 | Mục tiêu | Thử nghiệm | Chỉ số đánh giá |
 |---|---|---|
 | Giảm sai PIN lần hai | Hiển thị hướng dẫn sau lần sai đầu tiên, ưu tiên thẻ ghi nợ dùng chip | Tỷ lệ lặp lỗi trên cùng thẻ trong 24 giờ |
 | Tìm điểm bán có lỗi kéo dài | So sánh các điểm bán cùng kênh và loại thẻ, kiểm tra thiết bị tại nơi có tỷ lệ cao nhiều tuần | Lượt sai PIN trên 1.000 lượt thử trước và sau kiểm tra |
 | Hỗ trợ khách thường xuyên sai PIN | Mời khách đặt lại PIN qua ứng dụng sau khi xác thực | Tỷ lệ hoàn tất đặt lại và giao dịch tiếp theo không ghi lỗi |
-| Giữ chân khách thu nhập cao | Thử ưu đãi nhà hàng với khách có lịch sử chi lặp lại ở ngành này | Tỷ lệ quay lại và chi phí ưu đãi trên mỗi khách quay lại |
-| Phát hiện khách giảm sử dụng | Chủ động liên hệ khi tần suất giảm so với thói quen của chính khách | Tỷ lệ còn chi sau 90 ngày |
 
-Nhóm ứng viên VIP chỉ có 23 người. Nên thử ở quy mô nhỏ, ghi nhận phản hồi và so với nhóm tương đồng trước khi mở rộng.
+### Giữ chân và cá nhân hóa ưu đãi cho khách hàng VIP
+
+**Chọn khách hàng nào?** Aurora Bank có thể mời **23 khách** vào chương trình chăm sóc thử nghiệm. Họ thuộc nhóm 10% thu nhập năm cao nhất trong 2.000 hồ sơ (ngưỡng phân vị 90 là 68.765,20 USD) và có ít nhất một khoản chi dương không ghi lỗi trong tối thiểu 9 tháng từ 11/2023 đến 10/2024. Cả 23 người đều chi đủ 12 tháng, đóng góp **339.556 USD**, tương đương **12,76%** tổng chi cùng kỳ.
+
+Đây là nhóm thu nhập cao có hoạt động thẻ ổn định. Chưa có dữ liệu tài sản ròng để xác nhận khách hàng “siêu giàu”. Với 177 hồ sơ thu nhập cao còn lại, cần xác minh độ đầy đủ của lịch sử giao dịch trước khi đánh giá mức độ gắn bó.
+
+**1. Thử ưu đãi nhà hàng theo thói quen chi tiêu.** Nhà hàng và quán ăn (MCC 5812) chiếm 7,56% tổng chi của nhóm VIP, so với 4,16% toàn mẫu. Tuy nhiên, ba khách đóng góp 55,26% số tiền ăn uống của cả nhóm. Marketing nên thử hoàn tiền có giới hạn hoặc tặng điểm tại nhà hàng đối tác cho **13 khách có chi ở ngành này ít nhất 10 trong 12 tháng**. Với 10 khách còn lại, chọn ngành họ sử dụng đều nhất và xác nhận nhu cầu trước khi gửi ưu đãi.
+
+**2. Chủ động hỗ trợ khi khách giảm sử dụng thẻ.** Mỗi tháng, đội chăm sóc khách hàng so số lượt chi của từng người với trung vị sáu tháng trước. Nếu tần suất giảm hai tháng liên tiếp, chuyên viên kiểm tra lỗi giao dịch và tình trạng thẻ, sau đó liên hệ để tìm hiểu nguyên nhân. Ưu tiên xử lý trở ngại giao dịch trước khi đề xuất quyền lợi mới.
+
+| Thử nghiệm | Cách đánh giá |
+|---|---|
+| Ưu đãi theo ngành | Theo dõi tỷ lệ sử dụng ưu đãi, số lượt chi tăng thêm và chi phí ưu đãi trên mỗi lượt tăng thêm so với nhóm tương đồng chưa nhận ưu đãi. |
+| Chăm sóc chủ động | Theo dõi số khách phục hồi tần suất và số khách còn phát sinh chi trong ngày 61–90 sau khi liên hệ. |
+
+Với 23 khách, nên triển khai theo từng đợt và báo cáo cả số người lẫn tỷ lệ. Các ngưỡng chọn ưu đãi và cảnh báo giảm sử dụng là đề xuất thử nghiệm, chưa được kiểm chứng bằng kết quả chiến dịch.
 
 ### Tín dụng và cảnh báo giao dịch
 
